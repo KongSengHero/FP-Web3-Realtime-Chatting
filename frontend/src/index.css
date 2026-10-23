@@ -158,11 +158,11 @@ input, textarea, select { font-family: inherit; }
     box-shadow: 0 0 500px 100px rgba(255, 255, 255, 0.4); 
     animation: glow-2 12s 3s ease infinite; 
 }
-.SHINY_ITEM { 
+.SHINY_ITEM, .SHINY_ITEM_SLOW { 
     position: relative; 
     overflow: hidden; 
 }
-.SHINY_ITEM::after { 
+.SHINY_ITEM::after, .SHINY_ITEM_SLOW::after { 
     content: ''; 
     width: 0; height: 200%; 
     position: absolute; right: -300%; 
