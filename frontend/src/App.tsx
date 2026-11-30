@@ -1,46 +1,53 @@
-import { lazy, Suspense } from "react"; 
-import { Route, Routes } from "react-router-dom"; 
+import { lazy, Suspense, useEffect } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Toaster } from "@/components/Feedback";
+import { socket } from "@/lib/socket";
+import { useAuthStore } from "@/features/auth/store";
+import { AuthScreen } from "@/features/auth/components/AuthScreen";
+import Layout from "./pages/Layout";
 
-// CONTEXT ────────────────────────────────────────────────────────────────────── 
+const ChatPage = lazy(() => import("./pages/ChatPage"));
+const FriendsPage = lazy(() => import("./pages/FriendsPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 
-// Pages ────────────────────────────────────────────────────────────────────── 
-const Home = lazy(() => import('./pages/Home')); 
-
-
-
-
-
-function GuestRoute({ children } :  { children: React.ReactNode }) { 
-    return children; 
+function Loading() {
+    return <p className="p-8 text-center text-sm text-zinc-400">Loading...</p>;
 }
 
-function ProtectedRoute({ children } : { children: React.ReactNode }) { 
-    return children; 
-}
+export default function App() {
+    const status = useAuthStore((s) => s.status);
+    const init = useAuthStore((s) => s.init);
 
-function Router() { 
-    return ( 
+    useEffect(() => {
+        void init();
+    }, [init]);
+
+    // The socket uses the session cookie, so connect only while logged in.
+    useEffect(() => {
+        if (status === "authed") socket.connect();
+        else socket.disconnect();
+    }, [status]);
+
+    return (
         <>
-            <div className="page-CONTAINER pointer-events-auto!">
-                <Suspense fallback={<>Loading</>}>
+            {status === "loading" ? (
+                <Loading />
+            ) : status === "guest" ? (
+                <AuthScreen />
+            ) : (
+                <Suspense fallback={<Loading />}>
                     <Routes>
-                        <Route path="/eh"         element={ <GuestRoute> Welcome </GuestRoute>} />
-                        <Route path="/about"    element={ <GuestRoute> About </GuestRoute>} />
-                        <Route path="/contact"  element={ <GuestRoute> Contact </GuestRoute>} />
-                        <Route path="/login"    element={ <GuestRoute> Login </GuestRoute>} />
-                        
-                        <Route path="/"     element={ <ProtectedRoute> <Home /> </ProtectedRoute>} />
-                        <Route path="/social"   element={ <ProtectedRoute> Social </ProtectedRoute>} />
-                        <Route path="/profile"  element={ <ProtectedRoute> Profile </ProtectedRoute>} />
+                        <Route element={<Layout />}>
+                            <Route path="/" element={<ChatPage />} />
+                            <Route path="/rooms/:roomId" element={<ChatPage />} />
+                            <Route path="/friends" element={<FriendsPage />} />
+                            <Route path="/profile" element={<ProfilePage />} />
+                            <Route path="*" element={<Navigate to="/" replace />} />
+                        </Route>
                     </Routes>
                 </Suspense>
-            </div>
+            )}
+            <Toaster />
         </>
-    )
-}
-
-export default function App() { 
-    return (
-        <Router />
-    )
+    );
 }
