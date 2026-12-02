@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { MessageCircle } from "lucide-react";
 import { ui } from "@/components/ui";
 import { FormError } from "@/components/Feedback";
+import { PasswordInput } from "@/components/PasswordInput";
 import { errorText } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { login, register } from "../api";
@@ -17,6 +18,8 @@ export function AuthScreen() {
         e.preventDefault();
         const form = new FormData(e.currentTarget);
         const body = { username: String(form.get("username") ?? ""), password: String(form.get("password") ?? "") };
+        // Typo guard only, so the server doesn't need to see it.
+        if (mode === "register" && form.get("confirmPassword") !== body.password) return setError("Passwords don't match");
         setBusy(true);
         setError(null);
         try {
@@ -50,15 +53,15 @@ export function AuthScreen() {
                     </label>
                     <label className={ui.label}>
                         Password
-                        <input
-                            name="password"
-                            type="password"
-                            required
-                            autoComplete={isLogin ? "current-password" : "new-password"}
-                            className={ui.input}
-                        />
+                        <PasswordInput name="password" required autoComplete={isLogin ? "current-password" : "new-password"} />
                         {!isLogin && <span className="text-xs font-normal text-zinc-500">At least 8 characters.</span>}
                     </label>
+                    {!isLogin && (
+                        <label className={ui.label}>
+                            Confirm password
+                            <PasswordInput name="confirmPassword" required autoComplete="new-password" />
+                        </label>
+                    )}
                     <FormError message={error} />
                     <button disabled={busy} className={ui.btnPrimary}>
                         {busy ? "Please wait..." : isLogin ? "Log in" : "Sign up"}

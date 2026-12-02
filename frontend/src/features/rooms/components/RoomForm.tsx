@@ -5,7 +5,7 @@ import { ui } from "@/components/ui";
 import { errorText, useLoad } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { createRoom, listCategories, updateRoom } from "../api";
-import { toUploadImage } from "../image";
+import { toUploadImage } from "@/lib/image";
 import { ROOM_STATUSES, type Room } from "../schemas";
 import { RoomImage } from "./RoomBits";
 
@@ -78,8 +78,8 @@ export function RoomForm({ room, onClose, onSaved }: Props) {
                     </label>
                 </div>
                 <label className={ui.label}>
-                    Image <span className="font-normal text-zinc-500">(optional, JPEG or PNG, max 2 MB)</span>
-                    <input name="image" type="file" accept="image/jpeg,image/png,image/webp" className={`${ui.input} file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-2 file:py-1 file:text-sm`} />
+                    Image <span className="font-normal text-zinc-500">(optional, any image, up to 25 MB)</span>
+                    <input name="image" type="file" accept="image/*" className={`${ui.input} file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-2 file:py-1 file:text-sm`} />
                 </label>
                 {room?.image_path && (
                     <div className="flex items-center gap-3">

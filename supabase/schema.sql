@@ -12,6 +12,7 @@ create table public.users (
     id            uuid primary key default gen_random_uuid(),
     username      text not null check (username ~ '^[A-Za-z0-9_]{3,24}$'),
     password_hash text not null,
+    avatar_path   text, -- file name in backend/uploads, null = letter circle
     created_at    timestamptz not null default now()
 );
 -- "Alice" and "alice" count as the same username.

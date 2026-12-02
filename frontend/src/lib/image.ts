@@ -1,11 +1,11 @@
 const MAX_SIDE = 1600; // px, longest side after resizing
 const MAX_INPUT_BYTES = 25 * 1024 * 1024; // refuse huge files before decoding them in memory
 
-// Shrinks a picked photo and re-encodes it as WebP, so high-res photos stay under the server's 2 MB limit.
+// Shrinks a picked photo and re-encodes it as WebP, so high-res photos stay under the server's 2 MB limit. Used for room images and avatars.
 export async function toUploadImage(file: File): Promise<File> {
     if (file.size > MAX_INPUT_BYTES) throw new Error("Image must be 25 MB or smaller");
     const bitmap = await createImageBitmap(file).catch(() => {
-        throw new Error("This image format isn't supported. Try a JPEG, PNG or WebP.");
+        throw new Error("Your browser can't read this image. Try a JPEG, PNG, WebP or GIF.");
     });
     const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");

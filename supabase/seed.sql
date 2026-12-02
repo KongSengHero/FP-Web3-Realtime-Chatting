@@ -2,7 +2,9 @@
 -- Demo accounts (all fictional): demo / alice / bob, password for each: demo1234
 -- The hash below is bcrypt (10 rounds) of "demo1234"; the plain password is never stored.
 
-insert into public.categories (name) values ('General'), ('Study'), ('Gaming'), ('Tech');
+insert into public.categories (name) values
+    ('General'), ('Study'), ('Gaming'), ('Tech'), ('Music'), ('Movies & TV'),
+    ('Sports'), ('Art & Design'), ('Books'), ('Food'), ('Travel'), ('Random');
 
 insert into public.users (username, password_hash) values
     ('demo',  '$2b$10$BnSky/3QWy.eaZDI3BxqR.KznTyxom6W/gP8/2.RIUmYatbypQdWS'),

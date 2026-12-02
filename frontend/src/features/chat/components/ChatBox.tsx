@@ -54,7 +54,7 @@ export function ChatBox({ roomId, isOpen, currentUserId }: Props) {
                             const mine = m.user.id === currentUserId;
                             return (
                                 <li key={m.id} className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""}`}>
-                                    <Avatar username={m.user.username} className="size-8 text-xs" />
+                                    <Avatar user={m.user} className="size-8 text-xs" />
                                     <div className={`flex min-w-0 max-w-[75%] flex-col ${mine ? "items-end" : "items-start"}`}>
                                         <span className="mb-0.5 text-xs text-zinc-400">
                                             {mine ? "You" : m.user.username} ·{" "}

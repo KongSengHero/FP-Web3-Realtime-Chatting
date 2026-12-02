@@ -140,7 +140,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function UserRow({ user, note, children }: { user: User; note?: string; children: ReactNode }) {
     return (
         <div className="flex items-center gap-3 px-5 py-3">
-            <Avatar username={user.username} />
+            <Avatar user={user} />
             <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{user.username}</p>
                 {note && <p className="text-xs text-zinc-500">{note}</p>}

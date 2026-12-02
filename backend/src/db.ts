@@ -14,6 +14,6 @@ export function check(error: PostgrestError | null) {
 export const isUniqueViolation = (error: PostgrestError | null) => error?.code === "23505";
 
 // Never select password_hash through these.
-export const USER_FIELDS = "id, username";
+export const USER_FIELDS = "id, username, avatar_path";
 export const ROOM_FIELDS = `id, title, description, status, image_path, created_at, updated_at, owner_id, category_id,
     category:categories(id, name), owner:users(${USER_FIELDS})`;

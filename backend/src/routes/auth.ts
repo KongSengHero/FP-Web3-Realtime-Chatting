@@ -4,6 +4,7 @@ import rateLimit from "express-rate-limit";
 import { check, db, isUniqueViolation } from "../db.ts";
 import { escapeLike, HttpError, parse, requireAuth } from "../http.ts";
 import { changePasswordSchema, changeUsernameSchema, loginSchema, registerSchema } from "../schemas.ts";
+import { deleteImage, imageUpload, saveImage } from "../uploads.ts";
 
 export const authRouter = Router();
 
@@ -18,7 +19,7 @@ const authLimiter = rateLimit({
     message: { error: "Too many attempts. Try again in 15 minutes." },
 });
 
-const PUBLIC_USER = "id, username, created_at";
+const PUBLIC_USER = "id, username, avatar_path, created_at";
 
 // New session id on login, so an old cookie cannot be reused (session fixation).
 function startSession(req: Request, userId: string) {
@@ -78,6 +79,19 @@ authRouter.patch("/me", requireAuth, async (req, res) => {
     if (isUniqueViolation(error)) throw new HttpError(409, "That username is already taken");
     check(error);
     res.json({ user: data, message: "Username updated" });
+});
+
+// Replace (with an image) or remove (without one) the profile picture.
+authRouter.post("/me/avatar", requireAuth, imageUpload.single("image"), async (req, res) => {
+    const userId = req.session.userId!;
+    const { data: old, error: readError } = await db.from("users").select("avatar_path").eq("id", userId).single();
+    check(readError);
+    const avatar_path = req.file ? await saveImage(req.file) : null;
+    const { data, error } = await db.from("users").update({ avatar_path }).eq("id", userId).select(PUBLIC_USER).single();
+    if (error) await deleteImage(avatar_path); // don't leave an orphan file
+    check(error);
+    await deleteImage(old!.avatar_path);
+    res.json({ user: data, message: avatar_path ? "Profile picture updated" : "Profile picture removed" });
 });
 
 authRouter.post("/me/password", requireAuth, authLimiter, async (req, res) => {
