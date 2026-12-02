@@ -1,4 +1,6 @@
 import { createServer } from "node:http";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import express from "express";
 import session from "express-session";
 import rateLimit from "express-rate-limit";
@@ -37,6 +39,13 @@ app.use("/api", () => {
     throw new HttpError(404, "Not found");
 });
 app.use("/uploads", express.static(UPLOAD_DIR));
+
+// Serve the built frontend (same origin, so the session cookie needs no CORS). In dev, Vite serves it instead.
+const WEB_DIR = path.resolve(import.meta.dirname, "../../frontend/dist");
+if (existsSync(WEB_DIR)) {
+    app.use(express.static(WEB_DIR));
+    app.get("/{*splat}", (_req, res) => res.sendFile(path.join(WEB_DIR, "index.html"))); // client-side routes
+}
 app.use(errorHandler);
 
 const httpServer = createServer(app);
