@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 import { EmptyState } from "@/components/Feedback";
+import { socket } from "@/lib/socket";
 import { useAuthStore } from "@/features/auth/store";
 import { RoomBrowser } from "@/features/rooms/components/RoomBrowser";
 import { RoomDetail } from "@/features/rooms/components/RoomDetail";
@@ -13,6 +14,15 @@ export default function ChatPage() {
     const userId = useAuthStore((s) => s.user!.id); // only rendered when logged in
     const [listVersion, setListVersion] = useState(0); // bump to reload the room list
     const refreshList = () => setListVersion((v) => v + 1);
+
+    // Someone else created, edited or deleted a room: reload the list.
+    useEffect(() => {
+        const onChange = () => setListVersion((v) => v + 1);
+        socket.on("rooms:changed", onChange);
+        return () => {
+            socket.off("rooms:changed", onChange);
+        };
+    }, []);
 
     return (
         <div className="grid h-full md:grid-cols-[340px_1fr]">

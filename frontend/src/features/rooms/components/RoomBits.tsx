@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import { imageUrl } from "../api";
 import type { Room } from "../schemas";
 
 export function RoomImage({ room, className }: { room: Room; className: string }) {
     const url = imageUrl(room);
-    if (url) return <img src={url} alt="" className={`${className} object-cover`} />;
+    const [failed, setFailed] = useState<string | null>(null); // url that failed to load
+    if (url && failed !== url) return <img src={url} alt="" onError={() => setFailed(url)} className={`${className} object-cover`} />;
     return (
         <div className={`${className} flex items-center justify-center bg-zinc-100 text-zinc-400`} aria-label="No image">
             <ImageOff className="size-5" />

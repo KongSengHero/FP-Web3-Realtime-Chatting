@@ -7,7 +7,7 @@ import rateLimit from "express-rate-limit";
 import { Server } from "socket.io";
 import { env } from "./env.ts";
 import { errorHandler, HttpError } from "./http.ts";
-import { UPLOAD_DIR } from "./uploads.ts";
+import { uploadsRouter } from "./uploads.ts";
 import { authRouter } from "./routes/auth.ts";
 import { roomsRouter } from "./routes/rooms.ts";
 import { friendsRouter } from "./routes/friends.ts";
@@ -38,7 +38,7 @@ app.use("/api/friends", friendsRouter);
 app.use("/api", () => {
     throw new HttpError(404, "Not found");
 });
-app.use("/uploads", express.static(UPLOAD_DIR));
+app.use("/uploads", uploadsRouter);
 
 // Serve the built frontend (same origin, so the session cookie needs no CORS). In dev, Vite serves it instead.
 const WEB_DIR = path.resolve(import.meta.dirname, "../../frontend/dist");

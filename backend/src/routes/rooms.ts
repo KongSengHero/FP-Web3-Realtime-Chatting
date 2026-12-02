@@ -2,6 +2,7 @@ import { Router } from "express";
 import { check, db, ROOM_FIELDS, USER_FIELDS } from "../db.ts";
 import { escapeLike, HttpError, parse, requireAuth } from "../http.ts";
 import { idParamSchema, roomInputSchema, roomQuerySchema } from "../schemas.ts";
+import { announceRoomsChanged } from "../chat.ts";
 import { deleteImage, imageUpload, saveImage } from "../uploads.ts";
 
 export const roomsRouter = Router();
@@ -69,6 +70,7 @@ roomsRouter.post("/", imageUpload.single("image"), async (req, res) => {
         .single();
     if (error) await deleteImage(image_path); // don't leave an orphan file
     check(error);
+    announceRoomsChanged();
     res.status(201).json({ room: data, message: "Room created" });
 });
 
@@ -98,6 +100,7 @@ roomsRouter.patch("/:id", imageUpload.single("image"), async (req, res) => {
     if (error) await deleteImage(newImage);
     check(error);
     if (!keepOld) await deleteImage(room.image_path);
+    announceRoomsChanged();
     res.json({ room: data, message: "Room updated" });
 });
 
@@ -106,6 +109,7 @@ roomsRouter.delete("/:id", async (req, res) => {
     const room = await findOwnRoom(id, req.session.userId!);
     check((await db.from("rooms").delete().eq("id", id)).error); // messages are removed by ON DELETE CASCADE
     await deleteImage(room.image_path);
+    announceRoomsChanged();
     res.json({ message: "Room deleted" });
 });
 

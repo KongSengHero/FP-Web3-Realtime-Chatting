@@ -26,8 +26,16 @@ async function roomStatus(roomId: string): Promise<string | null> {
     return data?.status ?? null;
 }
 
+let server: Server | null = null;
+
+// Tell every connected client to reload its room list (after a room is created, edited or deleted).
+export function announceRoomsChanged() {
+    server?.emit("rooms:changed");
+}
+
 // Realtime chat. Login comes from the same express-session cookie as the HTTP routes.
 export function setupChat(io: Server) {
+    server = io;
     io.use((socket, next) => {
         const userId = (socket.request as Request).session?.userId;
         if (!userId) return next(new Error("unauthorized"));
