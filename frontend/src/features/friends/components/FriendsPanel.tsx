@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Check, Search, UserMinus, UserPlus, X } from "lucide-react";
 import { ui } from "@/components/ui";
+import { Avatar } from "@/components/Avatar";
 import { EmptyState, FormError } from "@/components/Feedback";
 import { errorText, useLoad } from "@/lib/api";
 import type { User } from "@/lib/schemas";
@@ -139,9 +140,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function UserRow({ user, note, children }: { user: User; note?: string; children: ReactNode }) {
     return (
         <div className="flex items-center gap-3 px-5 py-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold uppercase text-zinc-600">
-                {user.username.charAt(0)}
-            </div>
+            <Avatar username={user.username} />
             <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{user.username}</p>
                 {note && <p className="text-xs text-zinc-500">{note}</p>}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Lock, Send } from "lucide-react";
 import { ui } from "@/components/ui";
+import { Avatar } from "@/components/Avatar";
 import { EmptyState, FormError } from "@/components/Feedback";
 import { errorText, useLoad } from "@/lib/api";
 import { emitWithAck, socket, useSocketConnected } from "@/lib/socket";
@@ -52,18 +53,21 @@ export function ChatBox({ roomId, isOpen, currentUserId }: Props) {
                         {messages.map((m) => {
                             const mine = m.user.id === currentUserId;
                             return (
-                                <li key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
-                                    <span className="mb-0.5 text-xs text-zinc-400">
-                                        {mine ? "You" : m.user.username} ·{" "}
-                                        {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                                    </span>
-                                    <p
-                                        className={`max-w-[75%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm ${
-                                            mine ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-900"
-                                        }`}
-                                    >
-                                        {m.content}
-                                    </p>
+                                <li key={m.id} className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""}`}>
+                                    <Avatar username={m.user.username} className="size-8 text-xs" />
+                                    <div className={`flex min-w-0 max-w-[75%] flex-col ${mine ? "items-end" : "items-start"}`}>
+                                        <span className="mb-0.5 text-xs text-zinc-400">
+                                            {mine ? "You" : m.user.username} ·{" "}
+                                            {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                        </span>
+                                        <p
+                                            className={`max-w-full whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm ${
+                                                mine ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-900"
+                                            }`}
+                                        >
+                                            {m.content}
+                                        </p>
+                                    </div>
                                 </li>
                             );
                         })}
