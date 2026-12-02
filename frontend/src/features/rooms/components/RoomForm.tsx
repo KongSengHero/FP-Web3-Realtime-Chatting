@@ -5,7 +5,8 @@ import { ui } from "@/components/ui";
 import { errorText, useLoad } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { createRoom, listCategories, updateRoom } from "../api";
-import { IMAGE_TYPES, MAX_IMAGE_BYTES, ROOM_STATUSES, type Room } from "../schemas";
+import { toUploadImage } from "../image";
+import { ROOM_STATUSES, type Room } from "../schemas";
 import { RoomImage } from "./RoomBits";
 
 type Props = { room?: Room; onClose: () => void; onSaved: (room: Room) => void };
@@ -21,16 +22,12 @@ export function RoomForm({ room, onClose, onSaved }: Props) {
         const form = new FormData(e.currentTarget);
         const image = form.get("image");
         if (image instanceof File && image.size === 0) form.delete("image"); // no file picked
-        else if (image instanceof File) {
-            // Quick check for a nicer message; the server checks again.
-            if (!IMAGE_TYPES.includes(image.type)) return setError("Image must be a JPEG or PNG");
-            if (image.size > MAX_IMAGE_BYTES) return setError("Image must be 2 MB or smaller");
-        }
         form.set("remove_image", form.get("remove_image") ? "true" : "false");
 
         setBusy(true);
         setError(null);
         try {
+            if (image instanceof File && image.size > 0) form.set("image", await toUploadImage(image));
             const res = room ? await updateRoom(room.id, form) : await createRoom(form);
             if (res.message) toast(res.message);
             onSaved(res.room);
@@ -82,7 +79,7 @@ export function RoomForm({ room, onClose, onSaved }: Props) {
                 </div>
                 <label className={ui.label}>
                     Image <span className="font-normal text-zinc-500">(optional, JPEG or PNG, max 2 MB)</span>
-                    <input name="image" type="file" accept="image/jpeg,image/png" className={`${ui.input} file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-2 file:py-1 file:text-sm`} />
+                    <input name="image" type="file" accept="image/jpeg,image/png,image/webp" className={`${ui.input} file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-2 file:py-1 file:text-sm`} />
                 </label>
                 {room?.image_path && (
                     <div className="flex items-center gap-3">

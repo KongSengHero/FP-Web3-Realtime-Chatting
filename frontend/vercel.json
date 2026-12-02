@@ -2,7 +2,7 @@
     "rewrites": [
         { "source": "/api/:path*", "destination": "https://realtime-chatting-fp-web3.onrender.com/api/:path*" },
         { "source": "/uploads/:path*", "destination": "https://realtime-chatting-fp-web3.onrender.com/uploads/:path*" },
-        { "source": "/socket.io/:path*", "destination": "https://realtime-chatting-fp-web3.onrender.com/socket.io/:path*" },
+        { "source": "/socket.io/(.*)", "destination": "https://realtime-chatting-fp-web3.onrender.com/socket.io/$1" },
         { "source": "/(.*)", "destination": "/index.html" }
     ]
 }
